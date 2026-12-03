@@ -9,15 +9,57 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Download repository
+      - name: Download source code
         uses: actions/checkout@v4
 
-      - name: Locate MetaEditor
+      - name: Install MetaTrader 5
         shell: powershell
         run: |
-          $editor = Get-ChildItem "C:\Program Files" -Filter MetaEditor64.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          $installer = "$env:TEMP\mt5setup.exe"
+          Invoke-WebRequest `
+            -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
+            -OutFile $installer
+
+          Start-Process -FilePath $installer `
+            -ArgumentList '/auto', '/path:"C:\MT5"' `
+            -Wait
+
+      - name: Find MetaEditor
+        shell: powershell
+        run: |
+          $editor = Get-ChildItem "C:\MT5" `
+            -Filter "metaeditor64.exe" `
+            -Recurse -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+
           if (-not $editor) {
-            Write-Error "MetaEditor not found. An MT5 installation is required."
+            Write-Error "MetaEditor was not found."
             exit 1
           }
-          Write-Host "Found MetaEditor at $($editor.FullName)"
+
+          echo "METAEDITOR=$($editor.FullName)" >> $env:GITHUB_ENV
+
+      - name: Compile KILLER SCALPER
+        shell: powershell
+        run: |
+          $source = "$env:GITHUB_WORKSPACE\KILLER_SCALPER_EA.mq5"
+
+          if (-not (Test-Path $source)) {
+            Write-Error "EA source file not found."
+            exit 1
+          }
+
+          & $env:METAEDITOR "/compile:$source" /log
+
+          $output = "$env:GITHUB_WORKSPACE\KILLER_SCALPER_EA.ex5"
+
+          if (-not (Test-Path $output)) {
+            Write-Error "Compilation did not produce an EX5 file."
+            exit 1
+          }
+
+      - name: Upload compiled robot
+        uses: actions/upload-artifact@v4
+        with:
+          name: KILLER-SCALPER-MT5
+          path: KILLER_SCALPER_EA.ex5
