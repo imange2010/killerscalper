@@ -1,0 +1,23 @@
+
+name: KILLER SCALPER MT5 Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Locate MetaEditor
+        shell: powershell
+        run: |
+          $editor = Get-ChildItem "C:\Program Files" -Filter MetaEditor64.exe -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $editor) {
+            Write-Error "MetaEditor not found. An MT5 installation is required."
+            exit 1
+          }
+          Write-Host "Found MetaEditor at $($editor.FullName)"
