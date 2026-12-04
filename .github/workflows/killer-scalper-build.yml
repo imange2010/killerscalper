@@ -37,12 +37,6 @@ jobs:
             throw "MT5 Terminal data folder not found"
           }
 
-          $include = Join-Path $terminal.FullName "MQL5\Include\Trade"
-
-          if (!(Test-Path $include)) {
-            New-Item -ItemType Directory -Force -Path $include | Out-Null
-          }
-
           "EDITOR_PATH=$($editor.FullName)" | Out-File $env:GITHUB_ENV -Append
           "MT5_DATA=$($terminal.FullName)" | Out-File $env:GITHUB_ENV -Append
 
@@ -57,31 +51,47 @@ jobs:
         shell: pwsh
         run: |
           $experts = Join-Path $env:MT5_DATA "MQL5\Experts"
-          New-Item -ItemType Directory -Force -Path $experts | Out-Null
 
-          Copy-Item "KILLER_SCALPER_EA.mq5" $experts -Force
+          New-Item -ItemType Directory -Force -Path $experts | Out-Null
 
           $source = Join-Path $experts "KILLER_SCALPER_EA.mq5"
           $log = Join-Path $experts "KILLER_SCALPER_EA.log"
+          $ex5 = Join-Path $experts "KILLER_SCALPER_EA.ex5"
 
-          & $env:EDITOR_PATH /compile:$source /log:$log
+          Copy-Item "KILLER_SCALPER_EA.mq5" $source -Force
+
+          Write-Host "MetaEditor: $env:EDITOR_PATH"
+          Write-Host "Source: $source"
+
+          $arguments = "/compile:`"$source`" /log:`"$log`""
+
+          $process = Start-Process `
+            -FilePath $env:EDITOR_PATH `
+            -ArgumentList $arguments `
+            -Wait `
+            -PassThru
+
+          Write-Host "Compiler exit code: $($process.ExitCode)"
 
           if (!(Test-Path $log)) {
-            throw "Compilation log not created"
+            throw "MetaEditor did not create compilation log. Exit code: $($process.ExitCode)"
           }
 
           Get-Content $log
 
-          if (!(Test-Path (Join-Path $experts "KILLER_SCALPER_EA.ex5"))) {
-            throw "Compilation failed: EX5 file was not created"
+          if (!(Test-Path $ex5)) {
+            throw "Compilation failed: EX5 file was not created. Check compilation log."
           }
+
+          Copy-Item $ex5 "$env:GITHUB_WORKSPACE\KILLER_SCALPER_EA.ex5" -Force
+
+          Write-Host "KILLER SCALPER compiled successfully!"
 
       - name: Upload KILLER SCALPER
         uses: actions/upload-artifact@v4
         with:
           name: KILLER-SCALPER-EX5
-          path: |
-            ${{ env.MT5_DATA }}\MQL5\Experts\KILLER_SCALPER_EA.ex5
+          path: KILLER_SCALPER_EA.ex5
 
 
           
