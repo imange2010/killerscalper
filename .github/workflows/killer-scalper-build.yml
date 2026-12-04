@@ -18,11 +18,63 @@ jobs:
           if (!(Test-Path "KILLER_SCALPER_EA.mq5")) {
             throw "EA source file not found"
           }
-          Write-Host "KILLER SCALPER source found"
 
-      - name: Create downloadable source artifact
+      - name: Install MetaTrader 5
+        shell: pwsh
+        run: |
+          $installer = "$env:TEMP\mt5setup.exe"
+          Invoke-WebRequest `
+            -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
+            -OutFile $installer
+
+          Start-Process $installer `
+            -ArgumentList '/auto', '/path:"C:\MT5"' `
+            -Wait
+
+          $editor = Get-ChildItem "C:\MT5" `
+            -Filter "metaeditor64.exe" -Recurse |
+            Select-Object -First 1
+
+          if (!$editor) {
+            throw "MetaEditor not found"
+          }
+
+          "EDITOR_PATH=$($editor.FullName)" |
+            Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile KILLER SCALPER
+        shell: pwsh
+        run: |
+          $experts = "C:\MT5\MQL5\Experts"
+          New-Item -ItemType Directory -Force -Path $experts | Out-Null
+
+          $source = Join-Path $experts "KILLER_SCALPER_EA.mq5"
+          Copy-Item "KILLER_SCALPER_EA.mq5" $source
+
+          Start-Process $env:EDITOR_PATH `
+            -ArgumentList "/compile:`"$source`"", "/log" `
+            -Wait
+
+          $log = "$source.log"
+
+          if (!(Test-Path $log)) {
+            throw "Compilation log was not created"
+          }
+
+          $result = Get-Content $log -Raw
+          Write-Host $result
+
+          if ($result -notmatch 'Result:\s*0 errors') {
+            throw "Compilation did not finish with zero errors"
+          }
+
+          if (!(Test-Path "$experts\KILLER_SCALPER_EA.ex5")) {
+            throw "EX5 file was not created"
+          }
+
+      - name: Upload compiled EA
         uses: actions/upload-artifact@v4
         with:
-          name: KILLER-SCALPER-SOURCE
-          path: KILLER_SCALPER_EA.mq5
+          name: KILLER-SCALPER-EX5
+          path: C:\MT5\MQL5\Experts\KILLER_SCALPER_EA.ex5
 
