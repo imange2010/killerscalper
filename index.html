@@ -1,93 +1,76 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KILLER SCALPER EA | Official Website</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="KILLER SCALPER automated trading platform. Manage your MT5 connection, licenses and trading controls.">
+<title>KILLER SCALPER | Automated Trading Platform</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#080d16;color:white;font-family:Arial,sans-serif;line-height:1.6}
-header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;background:#101827}
-.logo{color:#00e5a0;font-size:23px;font-weight:bold}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:13px}
-.hero{text-align:center;padding:90px 20px;background:linear-gradient(135deg,#101827,#003c36)}
-.hero h1{font-size:45px;color:#00e5a0}
-.hero p{max-width:650px;margin:20px auto;color:#d0d8e5}
-.btn{display:inline-block;background:#00e5a0;color:#07130f;padding:13px 25px;border-radius:6px;text-decoration:none;font-weight:bold;margin:10px}
-section{padding:65px 8%;text-align:center}
-h2{color:#00e5a0;margin-bottom:20px;font-size:30px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin-top:30px}
-.card{background:#121d2d;padding:25px;border:1px solid #24394b;border-radius:10px}
-.card h3{color:#00e5a0;margin-bottom:10px}
-.card p{color:#c3ccda}
-input{padding:14px;width:100%;max-width:400px;border:1px solid #40536a;border-radius:5px;background:#101827;color:white;margin:8px}
-button{background:#00e5a0;padding:13px 25px;border:0;border-radius:5px;font-weight:bold;cursor:pointer}
-.notice{color:#9aaabd;font-size:13px;margin-top:15px}
-footer{padding:30px;text-align:center;background:#101827;color:#9aaabd}
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--panel2:#172238;--line:#263550;--text:#f3f6fc;--muted:#aab6ca;--gold:#f4b942;--green:#39d6a0;--red:#ff6b75}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#17294a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding:8px 0 20px}.brand{font-weight:900;letter-spacing:1.5px;font-size:21px}.brand span{color:var(--gold)}.pill{border:1px solid #7a602c;color:#ffd47a;border-radius:30px;padding:5px 10px;font-size:12px}
+.hero{padding:48px 0 28px;max-width:760px}.eyebrow{color:var(--gold);font-weight:700;letter-spacing:2px;font-size:12px}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.05;margin:12px 0}.hero p,.muted{color:var(--muted)}.hero p{font-size:17px;max-width:650px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+button,a.btn{border:0;border-radius:10px;padding:12px 17px;font-weight:800;text-decoration:none;cursor:pointer}.primary{background:var(--gold);color:#17120a}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.notice{border:1px solid #6c5425;background:#211b10;color:#ffe2a4;border-radius:12px;padding:13px 15px;margin:14px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#0e1625);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.card h2,.card h3{margin:0 0 8px}.card h2{font-size:18px}.stat{font-size:27px;font-weight:850}.tag{font-size:12px;color:var(--muted)}.section{margin:28px 0}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section-title h2{font-size:20px;margin:0}
+.status{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:#8793a8;display:inline-block}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:13px}.num{color:var(--gold);font-weight:900;font-size:12px}
+input{width:100%;background:#0a1220;color:var(--text);border:1px solid var(--line);padding:12px;border-radius:9px;margin:7px 0 12px}label{font-size:13px;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:20px 0;color:var(--muted);font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}.hero{padding-top:34px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.wrap{padding:16px}}
 </style>
 </head>
 <body>
-
-<header>
-<div class="logo">KILLER SCALPER</div>
-<nav>
-<a href="#home">HOME</a>
-<a href="#features">FEATURES</a>
-<a href="#license">LICENSE</a>
-</nav>
+<div class="wrap">
+<header class="top">
+  <div class="brand">KILLER <span>SCALPER</span></div>
+  <div class="pill">MT5 EDITION · PLATFORM PREVIEW</div>
 </header>
-
-<div class="hero" id="home">
-<h1>KILLER SCALPER EA</h1>
-<h3>SMARTER TRADING. BETTER CONTROL.</h3>
-<p>A trading Expert Advisor project designed for MetaTrader 5. Discover automated trading tools, licensing information and future updates.</p>
-<a href="#features" class="btn">EXPLORE THE EA</a>
-<a href="#license" class="btn">LICENSE AREA</a>
-</div>
-
-<section id="features">
-<h2>WHY KILLER SCALPER?</h2>
-<div class="cards">
-<div class="card">
-<h3>MT5 PLATFORM</h3>
-<p>Designed for the MetaTrader 5 trading platform.</p>
-</div>
-<div class="card">
-<h3>SMART AUTOMATION</h3>
-<p>Automated trading strategies with configurable settings.</p>
-</div>
-<div class="card">
-<h3>LICENSE SYSTEM</h3>
-<p>Planned license key management and user activation.</p>
-</div>
-<div class="card">
-<h3>RISK CONTROL</h3>
-<p>Configurable risk settings. Trading involves the risk of losing money.</p>
-</div>
-</div>
+<main>
+<section class="hero">
+  <div class="eyebrow">AUTOMATED TRADING PLATFORM</div>
+  <h1>Trade with a plan.<br><span style="color:var(--gold)">Stay in control.</span></h1>
+  <p>KILLER SCALPER is being built to let customers manage an MT5 trading connection, licensing and automated trading controls from one secure web dashboard.</p>
+  <div class="actions">
+    <a class="btn primary" href="#connect">Connect MT5 account</a>
+    <a class="btn secondary" href="#how">How it works</a>
+  </div>
 </section>
-
-<section id="license">
-<h2>LICENSE ACTIVATION</h2>
-<p>Enter your license key to request activation.</p>
-<form onsubmit="event.preventDefault();document.getElementById('result').innerText='License verification is not connected yet. Please contact the administrator.';">
-<input type="text" placeholder="Enter your license key" required>
-<br>
-<button type="submit">VERIFY LICENSE</button>
-</form>
-<p id="result" class="notice">Online verification will be connected to the secure license server in a future update.</p>
+<div class="notice"><strong>Development preview:</strong> Live broker execution is not connected yet. No trades are placed from this page. Do not enter broker passwords or API secrets here.</div>
+<section class="grid" aria-label="Platform status">
+  <article class="card"><div class="tag">TRADING ENGINE</div><div class="stat">In build</div><div class="status"><span class="dot"></span>Not connected</div></article>
+  <article class="card"><div class="tag">MT5 CONNECTION</div><div class="stat">Pending</div><div class="status"><span class="dot"></span>Awaiting secure bridge</div></article>
+  <article class="card"><div class="tag">LICENSE SERVICE</div><div class="stat">Setup</div><div class="status"><span class="dot"></span>Supabase integration required</div></article>
 </section>
-
-<section>
-<h2>TRADE WITH A PLAN</h2>
-<p>KILLER SCALPER EA is a software project, not a promise of profits. Always test on a demo account before considering live trading.</p>
+<section class="section" id="connect">
+  <div class="section-title"><h2>Customer dashboard</h2><span class="pill">Preview only</span></div>
+  <div class="grid">
+    <article class="card"><h3>MT5 account</h3><p class="muted">Your broker connection will appear here after the secure MT5 execution service is deployed.</p><div class="status"><span class="dot"></span>No account connected</div></article>
+    <article class="card"><h3>Automated trading</h3><p class="muted">Trading controls will be enabled only after account authorization, license verification and risk settings are configured.</p><button class="secondary" type="button" disabled>START AUTO TRADING</button></article>
+    <article class="card"><h3>Risk controls</h3><p class="muted">Planned controls include position sizing, stop loss, daily loss limits and an emergency stop.</p><div class="tag">Not active until tested</div></article>
+  </div>
 </section>
-
+<section class="section" id="how">
+  <div class="section-title"><h2>How KILLER SCALPER will work</h2></div>
+  <div class="steps">
+    <article class="step"><div class="num">STEP 01</div><h3>Create an account</h3><p class="muted">Register on the website and activate a valid KILLER SCALPER license.</p></article>
+    <article class="step"><div class="num">STEP 02</div><h3>Authorize MT5</h3><p class="muted">Connect through a secure MT5 terminal bridge hosted on a supported Windows server.</p></article>
+    <article class="step"><div class="num">STEP 03</div><h3>Test, then trade</h3><p class="muted">Configure risk limits, test on a demo account and enable live trading only after explicit authorization.</p></article>
+  </div>
+</section>
+<section class="section">
+  <div class="card">
+    <h2>Master Admin</h2>
+    <p class="muted">The private administrator area will manage customer licenses, activations, account status and platform settings. It must be protected by server-side authentication and permissions.</p>
+    <span class="tag">Admin login and license actions are not connected yet.</span>
+  </div>
+</section>
+</main>
 <footer>
-<p>© 2026 KILLER SCALPER EA. All Rights Reserved.</p>
-<p>Official Website</p>
+  <strong>KILLER SCALPER EA</strong> · Trade smarter. Take control.<br>
+  Risk warning: Forex and CFD trading involve substantial risk and may result in losses. Profits are not guaranteed. Use demo testing before live trading.
 </footer>
-
+</div>
 </body>
 </html>
