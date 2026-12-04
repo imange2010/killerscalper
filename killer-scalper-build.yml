@@ -1,3 +1,4 @@
+
 name: KILLER SCALPER MT5 Build
 
 on:
@@ -17,4 +18,46 @@ jobs:
           if (!(Test-Path "KILLER_SCALPER_EA.mq5")) {
             throw "EA source file not found"
           }
-          Write-Host "KILLER SCALPER source found"
+
+      - name: Install MetaTrader 5
+        shell: pwsh
+        run: |
+          $installer = "$env:TEMP\mt5setup.exe"
+          Invoke-WebRequest `
+            -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
+            -OutFile $installer
+
+          Start-Process -FilePath $installer `
+            -ArgumentList '/auto', '/path:C:\MT5' `
+            -Wait
+
+          $editor = "C:\MT5\metaeditor64.exe"
+          if (!(Test-Path $editor)) {
+            throw "MetaEditor was not found after installation"
+          }
+
+      - name: Compile KILLER SCALPER
+        shell: pwsh
+        run: |
+          $experts = "C:\MT5\MQL5\Experts"
+          New-Item -ItemType Directory -Force -Path $experts | Out-Null
+
+          $source = Join-Path $experts "KILLER_SCALPER_EA.mq5"
+          Copy-Item "KILLER_SCALPER_EA.mq5" $source
+
+          $editor = "C:\MT5\metaeditor64.exe"
+          Start-Process -FilePath $editor `
+            -ArgumentList "/compile:$source", "/log" `
+            -Wait
+
+          $compiled = Join-Path $experts "KILLER_SCALPER_EA.ex5"
+
+          if (!(Test-Path $compiled)) {
+            throw "Compilation failed: EX5 file was not created"
+          }
+
+      - name: Upload compiled EA
+        uses: actions/upload-artifact@v4
+        with:
+          name: KILLER-SCALPER-EX5
+          path: C:\MT5\MQL5\Experts\KILLER_SCALPER_EA.ex5
