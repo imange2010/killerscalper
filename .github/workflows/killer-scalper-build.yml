@@ -36,3 +36,38 @@
           }
 
           Write-Host "KILLER SCALPER compiled successfully!"
+
+          $experts = "C:\MT5\MQL5\Experts"
+          New-Item -ItemType Directory -Force -Path $experts | Out-Null
+
+          $source = Join-Path $experts "KILLER_SCALPER_EA.mq5"
+          $log = Join-Path $experts "compile.log"
+
+          Copy-Item "KILLER_SCALPER_EA.mq5" $source
+
+          if (!(Test-Path $env:EDITOR_PATH)) {
+            throw "MetaEditor executable not found"
+          }
+
+          Start-Process -FilePath $env:EDITOR_PATH `
+            -ArgumentList "/compile:$source", "/log:$log" `
+            -Wait
+
+          if (!(Test-Path $log)) {
+            throw "Compilation log was not created. Check MetaEditor installation."
+          }
+
+          $result = Get-Content $log -Raw
+          Write-Host $result
+
+          if ($result -notmatch '0 errors') {
+            throw "Compilation failed. Check compilation log."
+          }
+
+          $ex5 = Join-Path $experts "KILLER_SCALPER_EA.ex5"
+
+          if (!(Test-Path $ex5)) {
+            throw "Compiled EX5 file was not created"
+          }
+
+          Write-Host "KILLER SCALPER compiled successfully!"
