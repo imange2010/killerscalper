@@ -1,4 +1,4 @@
-# KILLER SCALPER build workflow
+
 name: KILLER SCALPER MT5 Build
 
 on:
@@ -21,69 +21,56 @@ jobs:
             -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
             -OutFile $installer
 
-          Start-Process $installer -ArgumentList '/auto', '/path:C:\MT5' -Wait
+          Start-Process -FilePath $installer `
+            -ArgumentList "/auto" -Wait
 
-          $editor = Get-ChildItem "C:\MT5" -Filter "metaeditor64.exe" -Recurse |
+      - name: Find MetaEditor and MT5 terminal
+        shell: pwsh
+        run: |
+          $editor = Get-ChildItem -Path "C:\Program Files" `
+            -Filter "metaeditor64.exe" -Recurse `
+            -ErrorAction SilentlyContinue |
             Select-Object -First 1
 
           if (!$editor) {
             throw "MetaEditor not found"
           }
 
-          $terminal = Get-ChildItem "$env:APPDATA\MetaQuotes\Terminal" -Directory |
+          $terminalRoot = Join-Path $env:APPDATA "MetaQuotes\Terminal"
+
+          $terminal = Get-ChildItem -Path $terminalRoot -Directory |
+            Where-Object {
+              Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh")
+            } |
             Select-Object -First 1
 
           if (!$terminal) {
-            throw "MT5 Terminal data folder not found"
+            throw "MT5 terminal folder with Trade.mqh not found"
           }
 
-          "EDITOR_PATH=$($editor.FullName)" | Out-File $env:GITHUB_ENV -Append
-          "MT5_DATA=$($terminal.FullName)" | Out-File $env:GITHUB_ENV -Append
-
-      - name: Check EA source
-        shell: pwsh
-        run: |
-          if (!(Test-Path "KILLER_SCALPER_EA.mq5")) {
-            throw "EA source file not found"
-          }
+          "EDITOR_PATH=$($editor.FullName)" >> $env:GITHUB_ENV
+          "MT5_DATA=$($terminal.FullName)" >> $env:GITHUB_ENV
 
       - name: Compile KILLER SCALPER
         shell: pwsh
         run: |
-          $experts = Join-Path $env:MT5_DATA "MQL5\Experts"
+          $source = Join-Path $env:GITHUB_WORKSPACE "KILLER_SCALPER_EA.mq5"
+          $output = Join-Path $env:GITHUB_WORKSPACE "KILLER_SCALPER_EA.ex5"
+          $log = Join-Path $env:TEMP "compile.log"
 
-          New-Item -ItemType Directory -Force -Path $experts | Out-Null
-
-          $source = Join-Path $experts "KILLER_SCALPER_EA.mq5"
-          $log = Join-Path $experts "KILLER_SCALPER_EA.log"
-          $ex5 = Join-Path $experts "KILLER_SCALPER_EA.ex5"
-
-          Copy-Item "KILLER_SCALPER_EA.mq5" $source -Force
-
-          Write-Host "MetaEditor: $env:EDITOR_PATH"
-          Write-Host "Source: $source"
-
-          $arguments = "/compile:`"$source`" /log:`"$log`""
-
-          $process = Start-Process `
-            -FilePath $env:EDITOR_PATH `
-            -ArgumentList $arguments `
-            -Wait `
-            -PassThru
-
-          Write-Host "Compiler exit code: $($process.ExitCode)"
-
-          if (!(Test-Path $log)) {
-            throw "MetaEditor did not create compilation log. Exit code: $($process.ExitCode)"
+          if (!(Test-Path $source)) {
+            throw "KILLER_SCALPER_EA.mq5 not found"
           }
+
+          Start-Process -FilePath $env:EDITOR_PATH `
+            -ArgumentList "/compile:$source", "/log:$log" `
+            -Wait
 
           Get-Content $log
 
-          if (!(Test-Path $ex5)) {
-            throw "Compilation failed: EX5 file was not created. Check compilation log."
+          if (!(Test-Path $output)) {
+            throw "Compilation failed. EX5 file not created."
           }
-
-          Copy-Item $ex5 "$env:GITHUB_WORKSPACE\KILLER_SCALPER_EA.ex5" -Force
 
           Write-Host "KILLER SCALPER compiled successfully!"
 
@@ -92,6 +79,3 @@ jobs:
         with:
           name: KILLER-SCALPER-EX5
           path: KILLER_SCALPER_EA.ex5
-
-
-          
