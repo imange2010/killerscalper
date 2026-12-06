@@ -24,10 +24,44 @@ jobs:
           Start-Process -FilePath $installer `
             -ArgumentList "/auto" -Wait
 
-      - name: Find MetaEditor and MT5 terminal
+      - name: Find MetaEditor
         shell: pwsh
         run: |
-          _ENV
+          $editor = Get-ChildItem `
+            -Path "C:\Program Files" `
+            -Filter "metaeditor64.exe" `
+            -Recurse `
+            -ErrorAction SilentlyContinue |
+            Select-Object -First 1
 
-      - name: Compile KILLER SCALPER: KILLER-SCALPER-EX5
-          path: 
+          if (!$editor) {
+            throw "MetaEditor not found"
+          }
+
+          "EDITOR_PATH=$($editor.FullName)" |
+            Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile KILLER SCALPER
+        shell: pwsh
+        run: |
+          $source = Join-Path $env:GITHUB_WORKSPACE "KILLER_SCALPER_EA.mq5"
+
+          if (!(Test-Path $source)) {
+            throw "KILLER_SCALPER_EA.mq5 not found"
+          }
+
+          & "$env:EDITOR_PATH" /compile:"$source" /log:"$env:TEMP\compile.log"
+
+          Get-Content "$env:TEMP\compile.log"
+
+          $ex5 = Join-Path $env:GITHUB_WORKSPACE "KILLER_SCALPER_EA.ex5"
+
+          if (!(Test-Path $ex5)) {
+            throw "Compilation failed: EX5 file was not created"
+          }
+
+      - name: Upload KILLER SCALPER
+        uses: actions/upload-artifact@v4
+        with:
+          name: KILLER-SCALPER-EX5
+          path: KILLER_SCALPER_EA.ex5
