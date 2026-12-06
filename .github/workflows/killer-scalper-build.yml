@@ -27,55 +27,7 @@ jobs:
       - name: Find MetaEditor and MT5 terminal
         shell: pwsh
         run: |
-          $editor = Get-ChildItem -Path "C:\Program Files" `
-            -Filter "metaeditor64.exe" -Recurse `
-            -ErrorAction SilentlyContinue |
-            Select-Object -First 1
+          _ENV
 
-          if (!$editor) {
-            throw "MetaEditor not found"
-          }
-
-          $terminalRoot = Join-Path $env:APPDATA "MetaQuotes\Terminal"
-
-          $terminal = Get-ChildItem -Path $terminalRoot -Directory |
-            Where-Object {
-              Test-Path (Join-Path $_.FullName "MQL5\Include\Trade\Trade.mqh")
-            } |
-            Select-Object -First 1
-
-          if (!$terminal) {
-            throw "MT5 terminal folder with Trade.mqh not found"
-          }
-
-          "EDITOR_PATH=$($editor.FullName)" >> $env:GITHUB_ENV
-          "MT5_DATA=$($terminal.FullName)" >> $env:GITHUB_ENV
-
-      - name: Compile KILLER SCALPER
-        shell: pwsh
-        run: |
-          $source = Join-Path $env:GITHUB_WORKSPACE "KILLER_SCALPER_EA.mq5"
-          $output = Join-Path $env:GITHUB_WORKSPACE "KILLER_SCALPER_EA.ex5"
-          $log = Join-Path $env:TEMP "compile.log"
-
-          if (!(Test-Path $source)) {
-            throw "KILLER_SCALPER_EA.mq5 not found"
-          }
-
-          Start-Process -FilePath $env:EDITOR_PATH `
-            -ArgumentList "/compile:$source", "/log:$log" `
-            -Wait
-
-          Get-Content $log
-
-          if (!(Test-Path $output)) {
-            throw "Compilation failed. EX5 file not created."
-          }
-
-          Write-Host "KILLER SCALPER compiled successfully!"
-
-      - name: Upload KILLER SCALPER
-        uses: actions/upload-artifact@v4
-        with:
-          name: KILLER-SCALPER-EX5
-          path: KILLER_SCALPER_EA.ex5
+      - name: Compile KILLER SCALPER: KILLER-SCALPER-EX5
+          path: 
