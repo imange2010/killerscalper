@@ -9,7 +9,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Install MetaTrader 5
@@ -18,18 +18,17 @@ jobs:
           $installer = "$env:TEMP\mt5setup.exe"
 
           Invoke-WebRequest `
-            -Uri "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
+            "https://download.mql5.com/cdn/web/metaquotes.software.corp/mt5/mt5setup.exe" `
             -OutFile $installer
 
-          Start-Process `
-            -FilePath $installer `
+          Start-Process $installer `
             -ArgumentList "/auto" `
             -Wait
 
-      - name: Find MetaEditor
+      - name: Locate MetaEditor
         shell: pwsh
         run: |
-          $paths = @(
+          $roots = @(
             "$env:ProgramFiles",
             "${env:ProgramFiles(x86)}",
             "$env:APPDATA",
@@ -37,61 +36,69 @@ jobs:
           ) | Where-Object { $_ -and (Test-Path $_) }
 
           $editor = Get-ChildItem `
-            -Path $paths `
+            -Path $roots `
             -Filter "metaeditor64.exe" `
-            -File `
             -Recurse `
+            -File `
             -ErrorAction SilentlyContinue |
             Select-Object -First 1
 
           if (!$editor) {
-            throw "MetaEditor installation not found"
+            throw "MetaEditor not installed"
           }
 
           "EDITOR_PATH=$($editor.FullName)" |
             Out-File $env:GITHUB_ENV -Append
 
-          Write-Host "MetaEditor found: $($editor.FullName)"
+          Write-Host "Found: $($editor.FullName)"
 
       - name: Compile KILLER SCALPER
         shell: pwsh
         run: |
-          $source = Get-ChildItem `
-            -Path $env:GITHUB_WORKSPACE `
-            -Filter "KILLER_SCALPER_EA.mq5" `
-            -File `
-            -Recurse |
-            Select-Object -First 1
+          $source = Join-Path `
+            $env:GITHUB_WORKSPACE `
+            "KILLER_SCALPER_EA.mq5"
 
-          if (!$source) {
-            throw "KILLER_SCALPER_EA.mq5 not found"
+          if (!(Test-Path $source)) {
+            throw "MQ5 source file missing"
           }
 
-          $log = "$env:TEMP\compile.log"
+          $editor = $env:EDITOR_PATH
+          $log = Join-Path $env:GITHUB_WORKSPACE "compile.log"
 
-          Write-Host "Starting compilation..."
+          Write-Host "Testing MetaEditor..."
 
-          & "$env:EDITOR_PATH" `
-            "/compile:$($source.FullName)" `
-            "/log:$log"
+          $process = Start-Process `
+            -FilePath $editor `
+            -ArgumentList "/compile:$source", "/log:$log" `
+            -PassThru `
+            -Wait
 
-          if (!(Test-Path $log)) {
-            throw "MetaEditor did not create compile.log"
+          Write-Host "MetaEditor process ID: $($process.Id)"
+
+          Start-Sleep -Seconds 3
+
+          if (Test-Path $log) {
+            Get-Content $log
           }
+          else {
+            Write-Host "Compilation log was not created."
+            Write-Host "Checking MetaEditor installation..."
 
-          Get-Content $log
+            Get-Item $editor | Format-List FullName, Length
+            Get-Process metaeditor64 -ErrorAction SilentlyContinue |
+              Format-List ProcessName, Id
+
+            throw "MetaEditor failed to create its log."
+          }
 
           $ex5 = Join-Path `
-            $source.DirectoryName `
+            $env:GITHUB_WORKSPACE `
             "KILLER_SCALPER_EA.ex5"
 
           if (!(Test-Path $ex5)) {
-            throw "Compilation failed: EX5 file was not created"
+            throw "EX5 file not created. Check compiler errors above."
           }
-
-          Copy-Item $ex5 `
-            "$env:GITHUB_WORKSPACE\KILLER_SCALPER_EA.ex5" `
-            -Force
 
           Write-Host "KILLER SCALPER compiled successfully!"
 
